@@ -23,9 +23,9 @@ export const paymentsApi = {
   ...paymentResource,
   create: (payment: PaymentCreate) =>
     paymentResource.create({
-      customer: payment.customer,
-      date: payment.date,
-      method: payment.method,
+      shopName: payment.customer,
       amount: payment.amount,
+      paymentMethod: payment.method,
+      paymentDate: payment.date,
     }),
 }
