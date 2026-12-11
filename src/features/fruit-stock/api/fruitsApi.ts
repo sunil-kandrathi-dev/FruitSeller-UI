@@ -21,8 +21,8 @@ export const fruitsApi = {
   ...fruitResource,
   create: (fruit: FruitCreate) =>
     fruitResource.create({
-      name: fruit.name,
+      fruitName: fruit.name,
       variety: fruit.variety,
-      boxes: fruit.boxes,
+      openingQuantity: fruit.boxes,
     }),
 }
