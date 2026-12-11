@@ -147,7 +147,12 @@ describe('feature API request and response boundaries', () => {
     await expectCreateRequest(
       '/expenses',
       () => expensesApi.create(expense),
-      expense,
+      {
+        category: expense.category,
+        description: expense.description,
+        expenseDate: expense.date,
+        amount: expense.amount,
+      },
       {
         expenseId: 'expense-1',
         expenseType: expense.category,
