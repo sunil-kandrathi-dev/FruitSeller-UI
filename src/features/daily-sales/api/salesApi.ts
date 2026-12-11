@@ -25,11 +25,10 @@ export const salesApi = {
   ...saleResource,
   create: (sale: SaleCreate) =>
     saleResource.create({
-      shop: sale.shop,
-      fruit: sale.fruit,
-      boxes: sale.boxes,
-      price: sale.price,
-      total: sale.total,
-      date: sale.date,
+      shopName: sale.shop,
+      fruitName: sale.fruit,
+      boxQuantity: sale.boxes,
+      pricePerBox: sale.price,
+      saleDate: sale.date,
     }),
 }
