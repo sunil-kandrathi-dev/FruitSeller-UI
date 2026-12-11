@@ -1,6 +1,13 @@
 import { createResource } from '../../../data/api/createResource'
 import { asApiObject, readApiId, readApiString, readOptionalApiNumber } from '../../../data/api/normalize'
-import type { ShopCreate, ShopCreateRequest, ShopRecord } from './types'
+import type { ShopCreate, ShopRecord } from './types'
+
+type CreateShopApiRequest = {
+  shopName: string
+  ownerName: string
+  phoneNumber: string
+  openingBalance: number
+}
 
 const normalizeShop = (value: unknown): ShopRecord => {
   const record = asApiObject(value)
@@ -18,14 +25,15 @@ const normalizeShop = (value: unknown): ShopRecord => {
   }
 }
 
-const shopResource = createResource<ShopRecord, ShopCreateRequest>('/shops', normalizeShop)
+const shopResource = createResource<ShopRecord, CreateShopApiRequest>('/shops', normalizeShop)
 
 export const shopsApi = {
   ...shopResource,
   create: (shop: ShopCreate) =>
     shopResource.create({
-      name: shop.name,
-      owner: shop.owner,
-      phone: shop.phone,
+      shopName: shop.name,
+      ownerName: shop.owner,
+      phoneNumber: shop.phone,
+      openingBalance: 0,
     }),
 }
