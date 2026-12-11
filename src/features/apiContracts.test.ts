@@ -74,7 +74,7 @@ describe('feature API request and response boundaries', () => {
     await expectCreateRequest(
       '/shops',
       () => shopsApi.create(shop),
-      shop,
+      { shopName: shop.name, ownerName: shop.owner, phoneNumber: shop.phone, openingBalance: 0 },
       {
         shopId: 'shop-1',
         shopName: shop.name,
@@ -92,7 +92,7 @@ describe('feature API request and response boundaries', () => {
     await expectCreateRequest(
       '/fruits',
       () => fruitsApi.create(fruit),
-      fruit,
+      { fruitName: fruit.name, variety: fruit.variety, openingQuantity: fruit.boxes },
       {
         fruitId: 'fruit-1',
         fruitName: fruit.name,
@@ -116,7 +116,13 @@ describe('feature API request and response boundaries', () => {
     await expectCreateRequest(
       '/sales',
       () => salesApi.create(sale),
-      sale,
+      {
+        shopName: sale.shop,
+        fruitName: sale.fruit,
+        boxQuantity: sale.boxes,
+        pricePerBox: sale.price,
+        saleDate: sale.date,
+      },
       {
         saleId: 'sale-1',
         shopName: sale.shop,
@@ -164,7 +170,12 @@ describe('feature API request and response boundaries', () => {
     await expectCreateRequest(
       '/payments',
       () => paymentsApi.create(payment),
-      payment,
+      {
+        shopName: payment.customer,
+        amount: payment.amount,
+        paymentMethod: payment.method,
+        paymentDate: payment.date,
+      },
       {
         paymentId: 'payment-1',
         customerName: payment.customer,
