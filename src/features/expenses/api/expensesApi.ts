@@ -25,7 +25,7 @@ export const expensesApi = {
     expenseResource.create({
       category: expense.category,
       description: expense.description,
-      date: expense.date,
+      expenseDate: expense.date,
       amount: expense.amount,
     }),
 }
