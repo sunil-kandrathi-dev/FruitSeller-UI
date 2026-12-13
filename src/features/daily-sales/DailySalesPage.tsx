@@ -8,6 +8,9 @@ import ApiStatus from '../../components/ApiStatus'
 import { formatNumber } from '../../data/formatNumber'
 import { shopsApi } from '../customers/api/shopsApi'
 import { fruitsApi } from '../fruit-stock/api/fruitsApi'
+import { shopsApi } from '../customers/api/shopsApi'
+import { paymentsApi } from '../payments/api/paymentsApi'
+import RecordPaymentForm from '../payments/RecordPaymentForm'
 
 // Step 3: Convert a date to a readable format
 const formatDate = (date: unknown) => {
@@ -26,6 +29,14 @@ export default function DailySalesPage() {
   const { records: sales, loading, error, reload, create } = useApiCollection(salesApi)
   const { records: shops, loading: shopsLoading, error: shopsError, reload: reloadShops } = useApiCollection(shopsApi)
   const { records: fruits, loading: fruitsLoading, error: fruitsError, reload: reloadFruits } = useApiCollection(fruitsApi)
+  const { records: shops, loading: shopsLoading, error: shopsError, reload: reloadShops } = useApiCollection(shopsApi)
+  const { records: payments, loading: paymentsLoading, error: paymentsError, reload: reloadPayments, create: createPayment } = useApiCollection(paymentsApi)
+  const [isPaymentFormOpen, setIsPaymentFormOpen] = useState(false)
+  const customerBalances = shops.reduce<Record<string, number>>((result, shop) => {
+    if (shop.balance !== null && shop.balance > 0) result[shop.name] = shop.balance
+    return result
+  }, {})
+  const totalPendingAmount = shops.reduce((sum, shop) => sum + (shop.balance ?? 0), 0)
 
   // Control whether the Record Sale popup is visible
   const [isFormOpen, setIsFormOpen] = useState(false)
@@ -47,6 +58,16 @@ export default function DailySalesPage() {
     (sum, sale) => sum + sale.boxes,
     0,
   )
+
+  const handleRecordCustomerPayment = async (payment: { customer: string; amount: number; method: 'Cash' | 'UPI' }) => {
+    try {
+      await createPayment({ ...payment, date: new Date().toLocaleDateString('en-CA') })
+      await Promise.all([reloadShops(), reloadPayments()])
+      setIsPaymentFormOpen(false)
+    } catch {
+      return
+    }
+  }
 
   // Add a new sale to the delivery history
   const handleAddSale = async (newSale: SaleCreate) => {
@@ -76,10 +97,10 @@ export default function DailySalesPage() {
         </p>
       </section>
 
-      <ApiStatus loading={loading} error={error} onRetry={() => void reload()} />
+      <ApiStatus loading={loading || shopsLoading || paymentsLoading} error={error || shopsError || paymentsError} onRetry={() => { void reload(); void reloadShops(); void reloadPayments() }} />
 
       {/* Step 6: Dynamic summary cards */}
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-2xl border border-[#E4E8DD] bg-white p-5">
           <p className="text-sm text-[#758276]">Sales today</p>
           <p className="mt-3 text-3xl font-bold text-[#173D2B]">
@@ -112,13 +133,23 @@ export default function DailySalesPage() {
           </div>
 
           {/* Open the Record Sale popup */}
-          <button
-            type="button"
-            onClick={() => setIsFormOpen(true)}
-            className="rounded-xl bg-[#173D2B] px-4 py-3 text-sm font-semibold text-white hover:bg-[#24563D]"
-          >
-            + Record sale
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setIsPaymentFormOpen(true)}
+              disabled={Object.keys(customerBalances).length === 0}
+              className="rounded-xl border border-[#173D2B] px-4 py-3 text-sm font-semibold text-[#173D2B] hover:bg-[#E8F0E8] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              + Record customer payment
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsFormOpen(true)}
+              className="rounded-xl bg-[#173D2B] px-4 py-3 text-sm font-semibold text-white hover:bg-[#24563D]"
+            >
+              + Record sale
+            </button>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -178,6 +209,41 @@ export default function DailySalesPage() {
 
         <p className="border-t border-[#E4E8DD] bg-[#FAFBF7] px-5 py-3 text-xs leading-5 text-[#758276]">
           Sales are saved through the sales API. Available stock is checked before a sale is recorded.
+        </p>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border border-[#E4E8DD] bg-white">
+        <div className="p-5 md:p-6">
+          <h3 className="font-bold text-[#173D2B]">Customer outstanding balances</h3>
+          <p className="mt-1 text-sm text-[#758276]">Track how much each shop still owes your distribution business.</p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-[#F6F7F2] text-xs uppercase tracking-wide text-[#758276]">
+              <tr>
+                <th className="px-5 py-4 font-semibold">Shop name</th>
+                <th className="px-5 py-4 font-semibold">Owner</th>
+                <th className="px-5 py-4 font-semibold">Phone</th>
+                <th className="px-5 py-4 text-right font-semibold">Pending amount</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EDF0E9]">
+              {shops.filter((shop) => (shop.balance ?? 0) > 0).map((shop) => (
+                <tr key={shop.id}>
+                  <td className="px-5 py-4 font-semibold text-[#27382D]">{shop.name}</td>
+                  <td className="px-5 py-4 text-[#758276]">{shop.owner || '—'}</td>
+                  <td className="px-5 py-4 text-[#758276]">{shop.phone || '—'}</td>
+                  <td className="px-5 py-4 text-right font-semibold text-amber-800">₹{formatNumber(shop.balance ?? 0)}</td>
+                </tr>
+              ))}
+              {!shopsLoading && shops.filter((shop) => (shop.balance ?? 0) > 0).length === 0 && (
+                <tr><td colSpan={4} className="px-5 py-8 text-center text-[#758276]">No customer balances are pending.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <p className="border-t border-[#E4E8DD] bg-[#FAFBF7] px-5 py-3 text-xs leading-5 text-[#758276]">
+          Customer balances include all recorded sales and payments for each shop. Record partial or full payments using the button above.
         </p>
       </section>
 
