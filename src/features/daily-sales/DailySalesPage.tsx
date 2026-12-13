@@ -8,7 +8,6 @@ import ApiStatus from '../../components/ApiStatus'
 import { formatNumber } from '../../data/formatNumber'
 import { shopsApi } from '../customers/api/shopsApi'
 import { fruitsApi } from '../fruit-stock/api/fruitsApi'
-import { shopsApi } from '../customers/api/shopsApi'
 import { paymentsApi } from '../payments/api/paymentsApi'
 import RecordPaymentForm from '../payments/RecordPaymentForm'
 
@@ -29,7 +28,6 @@ export default function DailySalesPage() {
   const { records: sales, loading, error, reload, create } = useApiCollection(salesApi)
   const { records: shops, loading: shopsLoading, error: shopsError, reload: reloadShops } = useApiCollection(shopsApi)
   const { records: fruits, loading: fruitsLoading, error: fruitsError, reload: reloadFruits } = useApiCollection(fruitsApi)
-  const { records: shops, loading: shopsLoading, error: shopsError, reload: reloadShops } = useApiCollection(shopsApi)
   const { records: payments, loading: paymentsLoading, error: paymentsError, reload: reloadPayments, create: createPayment } = useApiCollection(paymentsApi)
   const [isPaymentFormOpen, setIsPaymentFormOpen] = useState(false)
   const customerBalances = shops.reduce<Record<string, number>>((result, shop) => {
@@ -248,6 +246,17 @@ export default function DailySalesPage() {
       </section>
 
       {/* Step 8: Display the Record Sale popup */}
+      {isPaymentFormOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={(event) => { if (event.target === event.currentTarget) setIsPaymentFormOpen(false) }}
+        >
+          <div role="dialog" aria-modal="true" aria-labelledby="payment-form-title" className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+            {(paymentsError || shopsError) && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{paymentsError || shopsError}</p>}
+            <RecordPaymentForm balances={customerBalances} onCancel={() => setIsPaymentFormOpen(false)} onSubmit={handleRecordCustomerPayment} />
+          </div>
+        </div>
+      )}
       {isFormOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
