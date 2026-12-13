@@ -176,8 +176,7 @@ export default function DailySalesPage() {
         </div>
 
         <p className="border-t border-[#E4E8DD] bg-[#FAFBF7] px-5 py-3 text-xs leading-5 text-[#758276]">
-          Sales are loaded from and saved to the server. Stock and customer
-          balances are maintained by the backend.
+          Sales are saved through the sales API. Available stock is checked before a sale is recorded.
         </p>
       </section>
 
