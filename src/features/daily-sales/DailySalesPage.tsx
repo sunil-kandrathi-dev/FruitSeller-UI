@@ -6,6 +6,8 @@ import type { SaleCreate } from './api/types'
 import { useApiCollection } from '../../data/hooks/useApiCollection'
 import ApiStatus from '../../components/ApiStatus'
 import { formatNumber } from '../../data/formatNumber'
+import { shopsApi } from '../customers/api/shopsApi'
+import { fruitsApi } from '../fruit-stock/api/fruitsApi'
 
 // Step 3: Convert a date to a readable format
 const formatDate = (date: unknown) => {
@@ -22,6 +24,8 @@ const formatDate = (date: unknown) => {
 // Step 4: Daily Sales page
 export default function DailySalesPage() {
   const { records: sales, loading, error, reload, create } = useApiCollection(salesApi)
+  const { records: shops, loading: shopsLoading, error: shopsError, reload: reloadShops } = useApiCollection(shopsApi)
+  const { records: fruits, loading: fruitsLoading, error: fruitsError, reload: reloadFruits } = useApiCollection(fruitsApi)
 
   // Control whether the Record Sale popup is visible
   const [isFormOpen, setIsFormOpen] = useState(false)
@@ -196,6 +200,14 @@ export default function DailySalesPage() {
           >
             {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             <AddSaleForm
+              shops={shops}
+              fruits={fruits}
+              shopsLoading={shopsLoading}
+              fruitsLoading={fruitsLoading}
+              shopsError={shopsError}
+              fruitsError={fruitsError}
+              onRetryShops={() => void reloadShops()}
+              onRetryFruits={() => void reloadFruits()}
               onCancel={() => setIsFormOpen(false)}
               onSubmit={handleAddSale}
             />
