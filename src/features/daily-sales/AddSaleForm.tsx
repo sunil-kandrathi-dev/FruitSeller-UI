@@ -123,13 +123,8 @@ export default function AddSaleForm({
         </label>
         <select id="sale-fruit" value={fruitId} onChange={(event) => { setFruitId(event.target.value); setBoxes(''); setError('') }} required disabled={!canSubmit} className={inputClassName}>
           <option value="">{fruitsLoading ? 'Loading fruits…' : 'Select fruit to sell'}</option>
-          {fruits.map((fruit) => <option key={fruit.id} value={fruit.id} disabled={fruit.boxes <= 0}>{fruit.name} — {fruit.boxes} boxes available</option>)}
+          {fruits.map((fruit) => <option key={fruit.id} value={fruit.id} disabled={fruit.boxes <= 0}>{fruit.name}</option>)}
         </select>
-        {selectedFruit && (
-          <p className="mt-2 text-xs text-[#758276]">
-            Available in godown: <span className="font-semibold text-[#173D2B]">{availableBoxes} boxes</span>
-          </p>
-        )}
         {!fruitsLoading && !fruitsError && fruits.length === 0 && <p className="mt-2 text-xs text-amber-700">No fruits found. Add fruit and opening stock in the Fruit Stock page first.</p>}
       </div>
 
@@ -138,7 +133,6 @@ export default function AddSaleForm({
           Boxes sold
         </label>
         <input id="sale-boxes" type="number" onWheel={(event) => event.currentTarget.blur()} min="1" max={availableBoxes || undefined} step="1" value={boxes} onChange={(event) => { setBoxes(event.target.value); setError('') }} placeholder="Enter number of boxes" required disabled={!selectedFruit || availableBoxes <= 0} className={inputClassName} />
-        {selectedFruit && <p className="mt-1 text-xs text-[#758276]">You can sell up to {availableBoxes} boxes.</p>}
       </div>
 
       <div>
