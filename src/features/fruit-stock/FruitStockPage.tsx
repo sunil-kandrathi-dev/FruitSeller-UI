@@ -11,6 +11,9 @@ export default function FruitStockPage() {
 
   // Store the text entered in the search box
   const [searchTerm, setSearchTerm] = useState('')
+  const [stockFilter, setStockFilter] = useState<'all' | 'available' | 'low' | 'out'>('all')
+  const LOW_STOCK_LIMIT = 10
+  const getStockStatus = (boxes: number) => boxes <= 0 ? 'out' as const : boxes <= LOW_STOCK_LIMIT ? 'low' as const : 'available' as const
 
   // Control whether the Add Fruit popup is visible
   const [isFormOpen, setIsFormOpen] = useState(false)
@@ -19,15 +22,16 @@ export default function FruitStockPage() {
   const filteredFruits = fruits.filter((fruit) => {
     const search = searchTerm.trim().toLowerCase()
 
-    return (
-      fruit.name.toLowerCase().includes(search) ||
-      fruit.variety.toLowerCase().includes(search)
-    )
+    const matchesSearch = fruit.name.toLowerCase().includes(search) || fruit.variety.toLowerCase().includes(search)
+    const matchesStatus = stockFilter === 'all' || getStockStatus(fruit.boxes) === stockFilter
+    return matchesSearch && matchesStatus
   })
 
   // Calculate the summary values from the current fruit records
   const totalFruitTypes = fruits.length
   const totalBoxes = fruits.reduce((sum, fruit) => sum + fruit.boxes, 0)
+  const lowStockCount = fruits.filter((fruit) => getStockStatus(fruit.boxes) === 'low').length
+  const outOfStockCount = fruits.filter((fruit) => getStockStatus(fruit.boxes) === 'out').length
 
   // Add a new fruit to the stock list
   const handleAddFruit = async (newFruit: { name: string; variety: string; boxes: number }) => {
@@ -72,7 +76,7 @@ export default function FruitStockPage() {
       <ApiStatus loading={loading} error={error} onRetry={() => void reload()} />
 
       {/* Step 5: Dynamic summary cards */}
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-[#E4E8DD] bg-white p-5">
           <p className="text-sm text-[#758276]">Different fruits</p>
           <p className="mt-3 text-3xl font-bold text-[#173D2B]">
@@ -91,6 +95,12 @@ export default function FruitStockPage() {
           <p className="mt-2 text-xs text-[#899388]">
             Across all fruit types
           </p>
+        </div>
+        <div className="rounded-2xl border border-[#E4E8DD] bg-white p-5">
+          <p className="text-sm text-[#758276]">Low stock</p><p className="mt-3 text-3xl font-bold text-amber-700">{lowStockCount}</p><p className="mt-2 text-xs text-[#899388]">10 boxes or fewer</p>
+        </div>
+        <div className="rounded-2xl border border-[#E4E8DD] bg-white p-5">
+          <p className="text-sm text-[#758276]">Out of stock</p><p className="mt-3 text-3xl font-bold text-red-700">{outOfStockCount}</p><p className="mt-2 text-xs text-[#899388]">No boxes available</p>
         </div>
       </section>
 
@@ -114,6 +124,10 @@ export default function FruitStockPage() {
               aria-label="Find a fruit by name or variety"
               className="w-full rounded-xl border border-[#E4E8DD] px-4 py-3 text-sm outline-none focus:border-[#28563A] sm:w-64"
             />
+
+            <select value={stockFilter} onChange={(event) => setStockFilter(event.target.value as typeof stockFilter)} aria-label="Filter stock availability" className="rounded-xl border border-[#E4E8DD] bg-white px-4 py-3 text-sm outline-none focus:border-[#28563A]">
+              <option value="all">All stock</option><option value="available">Available</option><option value="low">Low stock</option><option value="out">Out of stock</option>
+            </select>
 
             {/* Open the Add Fruit popup */}
             <button
@@ -152,12 +166,12 @@ export default function FruitStockPage() {
                   <td className="whitespace-nowrap px-5 py-4">
                     <span
                       className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                        fruit.boxes <= 12
+                        fruit.boxes <= LOW_STOCK_LIMIT
                           ? 'bg-amber-100 text-amber-800'
                           : 'bg-emerald-100 text-emerald-800'
                       }`}
                     >
-                      {fruit.boxes <= 12 ? 'Low stock' : 'Available'}
+                      {getStockStatus(fruit.boxes) === 'out' ? 'Out of stock' : getStockStatus(fruit.boxes) === 'low' ? 'Low stock' : 'Available'}
                     </span>
                   </td>
                 </tr>
@@ -170,7 +184,7 @@ export default function FruitStockPage() {
                     colSpan={4}
                     className="px-5 py-8 text-center text-[#758276]"
                   >
-                    No fruits found. Try another name or variety.
+                    No fruits match your search or selected stock filter.
                   </td>
                 </tr>
               )}
@@ -179,8 +193,7 @@ export default function FruitStockPage() {
         </div>
 
         <p className="border-t border-[#E4E8DD] bg-[#FAFBF7] px-5 py-3 text-xs leading-5 text-[#758276]">
-          Stock quantities are provided by the server and updated from recorded
-          purchases and sales.
+          Stock is shown in boxes only. Purchases add boxes and sales reduce boxes automatically. Low stock means 10 boxes or fewer.
         </p>
       </section>
 
