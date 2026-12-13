@@ -52,6 +52,7 @@ export default function DailySalesPage() {
   const handleAddSale = async (newSale: SaleCreate) => {
     try {
       await create(newSale)
+      await reloadFruits()
     } catch {
       return
     }
