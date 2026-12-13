@@ -166,9 +166,11 @@ export default function FruitStockPage() {
                   <td className="whitespace-nowrap px-5 py-4">
                     <span
                       className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                        fruit.boxes <= LOW_STOCK_LIMIT
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-emerald-100 text-emerald-800'
+                        getStockStatus(fruit.boxes) === 'out'
+                          ? 'bg-red-100 text-red-800'
+                          : getStockStatus(fruit.boxes) === 'low'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-emerald-100 text-emerald-800'
                       }`}
                     >
                       {getStockStatus(fruit.boxes) === 'out' ? 'Out of stock' : getStockStatus(fruit.boxes) === 'low' ? 'Low stock' : 'Available'}
